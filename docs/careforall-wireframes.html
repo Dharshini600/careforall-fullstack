@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareForAll – Week 2 Wireframes</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .wf-box {
+      border: 1.5px dashed var(--border);
+      background: var(--background);
+    }
+    .wf-img {
+      border: 1.5px dashed var(--border);
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 10px,
+        var(--card-border) 10px,
+        var(--card-border) 11px
+      );
+    }
+    .anno-badge {
+      display: none;
+    }
+    body.show-annotations .anno-badge {
+      display: inline-flex;
+    }
+    .preview-mobile {
+      max-width: 390px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Top Control Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
+            CareForAll – Healthcare Products Marketplace
+          </p>
+          <h1 class="text-xl font-bold mt-0.5">Week 2 Low-Fidelity Wireframes</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+            Editable HTML wireframe preview (does not modify your React or backend code).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            id="btn-annotations"
+            type="button"
+            onclick="toggleAnnotations()"
+            class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition font-medium"
+          >
+            Show Annotations
+          </button>
+          <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+            <button
+              id="btn-desktop"
+              type="button"
+              onclick="setViewport('desktop')"
+              class="px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium"
+            >
+              Desktop
+            </button>
+            <button
+              id="btn-mobile"
+              type="button"
+              onclick="setViewport('mobile')"
+              class="px-3 py-1.5 bg-[var(--background)] text-[var(--foreground)] font-medium"
+            >
+              Mobile
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page Tabs -->
+      <nav class="flex gap-2 overflow-x-auto pb-1 border-t border-[var(--card-border)] pt-3" aria-label="Wireframe pages">
+        <button
+          id="tab-listing"
+          type="button"
+          onclick="showPage('listing')"
+          class="whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        >
+          1. Product Listing (/products)
+        </button>
+        <button
+          id="tab-details"
+          type="button"
+          onclick="showPage('details')"
+          class="whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+        >
+          2. Product Details (/products/:id)
+        </button>
+        <button
+          id="tab-checkout"
+          type="button"
+          onclick="showPage('checkout')"
+          class="whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+        >
+          3. Checkout (/checkout)
+        </button>
+      </nav>
+    </header>
+
+    <!-- Browser Frame -->
+    <div id="preview-frame" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden transition-all">
+
+      <!-- Mock Browser Bar -->
+      <div class="px-4 py-2.5 border-b border-[var(--card-border)] flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+        <div class="flex gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full border border-[var(--border)]"></span>
+          <span class="w-2.5 h-2.5 rounded-full border border-[var(--border)]"></span>
+          <span class="w-2.5 h-2.5 rounded-full border border-[var(--border)]"></span>
+        </div>
+        <div id="mock-url" class="flex-1 px-3 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-mono truncate">
+          http://localhost:5173/products
+        </div>
+        <span class="hidden sm:inline text-xs font-semibold text-[var(--muted-foreground)]">Wireframe</span>
+      </div>
+
+      <!-- ===================================== -->
+      <!-- PAGE 1: PRODUCT LISTING               -->
+      <!-- ===================================== -->
+      <section id="page-listing" class="p-4 sm:p-6 space-y-5">
+
+        <!-- Navbar -->
+        <div class="wf-box rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded border border-[var(--border)] flex items-center justify-center text-xs font-bold">+</div>
+            <span class="font-bold text-sm">CareForAll</span>
+            <span class="anno-badge text-xs px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">Logo → /</span>
+          </div>
+
+          <div class="wf-box rounded px-3 py-1.5 text-xs text-[var(--muted-foreground)] flex-1 min-w-[180px] max-w-md">
+            [Search: BP monitors, thermometers, vitamins...]
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="text-[var(--muted-foreground)]">Home</span>
+            <span class="font-bold underline">Products</span>
+            <span class="text-[var(--muted-foreground)]">Cart (2)</span>
+            <span class="px-2.5 py-1 rounded-full border border-[var(--success)] text-[var(--success)] font-semibold">API Connected</span>
+          </div>
+        </div>
+
+        <!-- Breadcrumb + Header -->
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-xs text-[var(--muted-foreground)]">Home / <span class="text-[var(--foreground)] font-medium">Products</span></p>
+            <h2 class="text-lg font-bold mt-1">Healthcare Products &amp; Medical Equipment</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Showing 6 of 24 items</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="anno-badge px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">Sort Control</span>
+            <div class="wf-box rounded px-3 py-1.5">Sort by: Popular ▾</div>
+          </div>
+        </div>
+
+        <!-- Main Layout: Sidebar + Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-start">
+
+          <!-- Filter Sidebar -->
+          <aside class="wf-box rounded-lg p-4 space-y-4 md:col-span-1">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider">Filters</h3>
+              <span class="text-xs text-[var(--link)] underline">Clear all</span>
+            </div>
+            <span class="anno-badge px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)] text-xs">Collapses on mobile</span>
+
+            <div class="space-y-2 border-t border-[var(--card-border)] pt-3 text-xs">
+              <p class="font-semibold">Category</p>
+              <label class="flex items-center gap-2"><span>[x]</span> Diagnostics &amp; Monitors</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> First Aid &amp; Safety</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> Vitamins &amp; Supplements</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> Mobility Aids</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> Personal Care</label>
+            </div>
+
+            <div class="space-y-2 border-t border-[var(--card-border)] pt-3 text-xs">
+              <p class="font-semibold">Price Range (₹)</p>
+              <div class="flex items-center gap-2">
+                <div class="wf-box rounded px-2 py-1 flex-1 text-center text-[var(--muted-foreground)]">Min: 200</div>
+                <span>–</span>
+                <div class="wf-box rounded px-2 py-1 flex-1 text-center text-[var(--muted-foreground)]">Max: 5000</div>
+              </div>
+              <div class="h-1.5 rounded bg-[var(--card-border)] w-full"></div>
+            </div>
+
+            <div class="space-y-2 border-t border-[var(--card-border)] pt-3 text-xs">
+              <p class="font-semibold">Availability</p>
+              <label class="flex items-center gap-2"><span>[x]</span> In Stock Only</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> Doctor Recommended</label>
+            </div>
+
+            <div class="space-y-2 border-t border-[var(--card-border)] pt-3 text-xs">
+              <p class="font-semibold">Brand</p>
+              <label class="flex items-center gap-2"><span>[ ]</span> Omron</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> Dr. Morepen</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> Accu-Chek</label>
+              <label class="flex items-center gap-2"><span>[ ]</span> CareForAll Basics</label>
+            </div>
+          </aside>
+
+          <!-- Product Grid -->
+          <div class="md:col-span-3 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="product-grid"></div>
+
+            <!-- Compare Bar (matches project-brief.md) -->
+            <div class="wf-box rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold">Compare Selected (2/3):</span>
+                <span class="px-2 py-1 rounded border border-[var(--border)]">Digital BP Monitor ×</span>
+                <span class="px-2 py-1 rounded border border-[var(--border)]">Pulse Oximeter ×</span>
+                <span class="anno-badge px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">From Project Brief</span>
+              </div>
+              <span class="px-3 py-1.5 rounded border border-[var(--primary)] text-[var(--primary)] font-semibold">
+                [Compare Now]
+              </span>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex items-center justify-center gap-2 text-xs pt-1">
+              <span class="wf-box px-3 py-1.5 rounded">&lt; Prev</span>
+              <span class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">1</span>
+              <span class="wf-box px-3 py-1.5 rounded">2</span>
+              <span class="wf-box px-3 py-1.5 rounded">3</span>
+              <span class="wf-box px-3 py-1.5 rounded">Next &gt;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- PAGE 2: PRODUCT DETAILS               -->
+      <!-- ===================================== -->
+      <section id="page-details" class="p-4 sm:p-6 space-y-6 hidden">
+
+        <!-- Navbar -->
+        <div class="wf-box rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded border border-[var(--border)] flex items-center justify-center text-xs font-bold">+</div>
+            <span class="font-bold text-sm">CareForAll</span>
+          </div>
+          <div class="wf-box rounded px-3 py-1.5 text-xs text-[var(--muted-foreground)] flex-1 min-w-[180px] max-w-md">
+            [Search healthcare products...]
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="text-[var(--muted-foreground)]">Home</span>
+            <span class="text-[var(--muted-foreground)]">Products</span>
+            <span class="text-[var(--muted-foreground)]">Cart (2)</span>
+            <span class="px-2.5 py-1 rounded-full border border-[var(--success)] text-[var(--success)] font-semibold">API Connected</span>
+          </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Home / Products / Diagnostics &amp; Monitors / <span class="text-[var(--foreground)] font-medium">Digital Blood Pressure Monitor</span>
+        </p>
+
+        <!-- Product Hero: Gallery + Buy Box -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+
+          <!-- Left: Image Gallery -->
+          <div class="space-y-3">
+            <div class="wf-img rounded-xl h-64 sm:h-72 flex flex-col items-center justify-center text-center p-4">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+                [Main Product Image]
+              </span>
+              <span class="text-xs text-[var(--muted-foreground)] mt-2 px-2 py-0.5 rounded bg-[var(--card)]">
+                Digital Blood Pressure Monitor
+              </span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="wf-img h-16 rounded-lg flex items-center justify-center border-2 border-[var(--primary)]"><span class="bg-[var(--card)] px-1 rounded">Front</span></div>
+              <div class="wf-img h-16 rounded-lg flex items-center justify-center"><span class="bg-[var(--card)] px-1 rounded">Cuff</span></div>
+              <div class="wf-img h-16 rounded-lg flex items-center justify-center"><span class="bg-[var(--card)] px-1 rounded">Box</span></div>
+              <div class="wf-img h-16 rounded-lg flex items-center justify-center"><span class="bg-[var(--card)] px-1 rounded">In Use</span></div>
+            </div>
+            <span class="anno-badge text-xs px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">Click thumbnail to swap main photo</span>
+          </div>
+
+          <!-- Right: Product Info & Actions -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-0.5 rounded border border-[var(--border)]">Diagnostics &amp; Monitors</span>
+              <span class="px-2.5 py-0.5 rounded border border-[var(--success)] text-[var(--success)] font-semibold">In Stock</span>
+              <span class="anno-badge px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">GET /api/products/:id</span>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold">Automatic Digital Blood Pressure Monitor</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">Brand: Omron Healthcare &nbsp;|&nbsp; Rating: ★★★★☆ 4.6 (128 reviews)</p>
+            </div>
+
+            <div class="wf-box rounded-lg p-3 flex flex-wrap items-baseline gap-2">
+              <span class="text-2xl font-bold">₹1,899</span>
+              <span class="text-xs line-through text-[var(--muted-foreground)]">₹2,499</span>
+              <span class="text-xs font-semibold text-[var(--success)]">24% OFF</span>
+              <span class="text-xs text-[var(--muted-foreground)] w-full">Inclusive of all taxes (GST)</span>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <p class="font-semibold">Key Highlights</p>
+              <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1">
+                <li>One-touch automatic upper-arm BP measurement</li>
+                <li>Stores last 60 readings with date and time</li>
+                <li>2-year manufacturer warranty included</li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs pt-1">
+              <div class="space-y-1">
+                <p class="font-semibold">Cuff Size</p>
+                <div class="flex gap-2">
+                  <span class="px-3 py-1.5 rounded border-2 border-[var(--primary)] font-semibold">Standard</span>
+                  <span class="wf-box px-3 py-1.5 rounded">Large</span>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <p class="font-semibold">Quantity</p>
+                <div class="inline-flex items-center border border-[var(--border)] rounded overflow-hidden">
+                  <span class="px-3 py-1.5 wf-box border-0">−</span>
+                  <span class="px-4 py-1.5 font-semibold">1</span>
+                  <span class="px-3 py-1.5 wf-box border-0">+</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2 text-xs font-semibold">
+              <span class="flex-1 min-w-[140px] text-center px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
+                [Add to Cart]
+              </span>
+              <span class="flex-1 min-w-[140px] text-center px-4 py-2.5 rounded-lg border border-[var(--primary)] text-[var(--primary)]">
+                [Buy Now → Checkout]
+              </span>
+              <span class="w-full text-center px-4 py-2 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)]">
+                [+ Add to Compare]
+              </span>
+            </div>
+
+            <div class="wf-box rounded-lg p-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[var(--muted-foreground)]">
+              <div>🚚 Delivery: 2–4 days</div>
+              <div>📦 Sealed medical pack</div>
+              <div>↩️ 7-day easy return</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs: Overview / Specs / Safety / Reviews -->
+        <div class="space-y-3 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex gap-2 overflow-x-auto text-xs font-semibold">
+            <span class="whitespace-nowrap px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">Specifications</span>
+            <span class="whitespace-nowrap wf-box px-4 py-2 rounded-lg">Overview</span>
+            <span class="whitespace-nowrap wf-box px-4 py-2 rounded-lg">Usage &amp; Safety</span>
+            <span class="whitespace-nowrap wf-box px-4 py-2 rounded-lg">Reviews (128)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <div class="md:col-span-2 wf-box rounded-lg overflow-hidden text-xs">
+              <div class="grid grid-cols-2 px-3 py-2 border-b border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">Measurement Method</span><span class="font-medium">Oscillometric</span></div>
+              <div class="grid grid-cols-2 px-3 py-2 border-b border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">Display Type</span><span class="font-medium">Large LCD Digital</span></div>
+              <div class="grid grid-cols-2 px-3 py-2 border-b border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">Memory</span><span class="font-medium">60 readings</span></div>
+              <div class="grid grid-cols-2 px-3 py-2 border-b border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">Power Source</span><span class="font-medium">4 × AA Batteries</span></div>
+              <div class="grid grid-cols-2 px-3 py-2"><span class="text-[var(--muted-foreground)]">Warranty</span><span class="font-medium">2 Years</span></div>
+            </div>
+
+            <div class="wf-box rounded-lg p-3.5 text-xs space-y-1.5 border-l-4 border-l-[var(--warning)]">
+              <p class="font-bold">Healthcare Notice</p>
+              <p class="text-[var(--muted-foreground)]">
+                For home health monitoring only. Always consult a qualified doctor for medical diagnosis or treatment decisions.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Related Products -->
+        <div class="space-y-3 pt-2 border-t border-[var(--card-border)]">
+          <h3 class="text-sm font-bold">Related Healthcare Products</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="wf-box rounded-lg p-3 space-y-2">
+              <div class="wf-img h-20 rounded flex items-center justify-center"><span class="bg-[var(--card)] px-1.5 rounded text-[var(--muted-foreground)]">[Image]</span></div>
+              <p class="font-semibold">Fingertip Pulse Oximeter</p>
+              <p class="text-[var(--muted-foreground)]">₹799 &nbsp;|&nbsp; 4.7 ★</p>
+            </div>
+            <div class="wf-box rounded-lg p-3 space-y-2">
+              <div class="wf-img h-20 rounded flex items-center justify-center"><span class="bg-[var(--card)] px-1.5 rounded text-[var(--muted-foreground)]">[Image]</span></div>
+              <p class="font-semibold">Infrared Thermometer</p>
+              <p class="text-[var(--muted-foreground)]">₹949 &nbsp;|&nbsp; 4.5 ★</p>
+            </div>
+            <div class="wf-box rounded-lg p-3 space-y-2">
+              <div class="wf-img h-20 rounded flex items-center justify-center"><span class="bg-[var(--card)] px-1.5 rounded text-[var(--muted-foreground)]">[Image]</span></div>
+              <p class="font-semibold">Blood Glucose Monitor Kit</p>
+              <p class="text-[var(--muted-foreground)]">₹1,299 &nbsp;|&nbsp; 4.6 ★</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- PAGE 3: CHECKOUT                      -->
+      <!-- ===================================== -->
+      <section id="page-checkout" class="p-4 sm:p-6 space-y-5 hidden">
+
+        <!-- Simplified Distraction-Free Navbar -->
+        <div class="wf-box rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded border border-[var(--border)] flex items-center justify-center text-xs font-bold">+</div>
+            <span class="font-bold text-sm">CareForAll</span>
+            <span class="anno-badge text-xs px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">Minimal header reduces drop-off</span>
+          </div>
+          <span class="text-xs font-semibold">🔒 Secure Checkout</span>
+          <span class="text-xs text-[var(--link)] underline">&lt; Back to Cart</span>
+        </div>
+
+        <!-- Step Progress Indicator -->
+        <div class="flex items-center justify-center gap-2 sm:gap-4 text-xs">
+          <span class="px-3 py-1 rounded-full border border-[var(--success)] text-[var(--success)] font-semibold">✓ 1. Cart</span>
+          <span class="text-[var(--muted-foreground)]">───</span>
+          <span class="px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">2. Shipping &amp; Payment</span>
+          <span class="text-[var(--muted-foreground)]">───</span>
+          <span class="px-3 py-1 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">3. Confirmation</span>
+        </div>
+
+        <!-- Two-Column Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+
+          <!-- Left: Form Sections -->
+          <div class="md:col-span-2 space-y-4">
+
+            <!-- Section A: Contact & Shipping -->
+            <div class="wf-box rounded-lg p-4 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">A. Contact &amp; Shipping Address</h3>
+                <span class="anno-badge px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">Validate required fields</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label class="font-medium">Full Name *</label>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[Enter full name]</div>
+                </div>
+                <div class="space-y-1">
+                  <label class="font-medium">Phone Number *</label>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[10-digit mobile number]</div>
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                  <label class="font-medium">Email Address *</label>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[name@example.com]</div>
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                  <label class="font-medium">Street Address / House No. *</label>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[Flat, building, street name]</div>
+                </div>
+                <div class="space-y-1">
+                  <label class="font-medium">City *</label>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[City]</div>
+                </div>
+                <div class="space-y-1">
+                  <label class="font-medium">State &amp; PIN Code *</label>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[State] — [6-digit PIN]</div>
+                </div>
+              </div>
+              <p class="text-[var(--error)]">Inline validation error placeholder (e.g., "Please enter a valid 6-digit PIN code")</p>
+            </div>
+
+            <!-- Section B: Delivery Option -->
+            <div class="wf-box rounded-lg p-4 space-y-3 text-xs">
+              <h3 class="text-sm font-bold">B. Delivery Method</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-lg p-3 border-2 border-[var(--primary)] space-y-0.5">
+                  <p class="font-semibold">(●) Standard Delivery — Free</p>
+                  <p class="text-[var(--muted-foreground)]">Estimated: 3–5 business days</p>
+                </div>
+                <div class="wf-box rounded-lg p-3 space-y-0.5">
+                  <p class="font-semibold">( ) Express Delivery — ₹99</p>
+                  <p class="text-[var(--muted-foreground)]">Estimated: 1–2 business days</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section C: Payment Method -->
+            <div class="wf-box rounded-lg p-4 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">C. Payment Method</h3>
+                <span class="anno-badge px-2 py-0.5 rounded-full border border-[var(--accent)] text-[var(--accent)]">POST /api/orders</span>
+              </div>
+
+              <div class="space-y-2">
+                <div class="rounded-lg p-3 border-2 border-[var(--primary)] space-y-2">
+                  <p class="font-semibold">(●) UPI (GPay / PhonePe / Paytm)</p>
+                  <div class="wf-box rounded px-3 py-2 text-[var(--muted-foreground)]">[Enter UPI ID, e.g., name@upi]</div>
+                </div>
+                <div class="wf-box rounded-lg p-3 font-semibold">( ) Credit / Debit Card</div>
+                <div class="wf-box rounded-lg p-3 font-semibold">( ) Cash on Delivery (COD)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Order Summary Card -->
+          <aside class="wf-box rounded-lg p-4 space-y-4 text-xs md:col-span-1">
+            <h3 class="text-sm font-bold">Order Summary (2 items)</h3>
+
+            <div class="space-y-3 border-b border-[var(--card-border)] pb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="wf-img w-12 h-12 rounded shrink-0 flex items-center justify-center"><span class="bg-[var(--card)] px-0.5 text-[var(--muted-foreground)]">Img</span></div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold truncate">Digital BP Monitor</p>
+                  <p class="text-[var(--muted-foreground)]">Qty: 1</p>
+                </div>
+                <span class="font-semibold">₹1,899</span>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <div class="wf-img w-12 h-12 rounded shrink-0 flex items-center justify-center"><span class="bg-[var(--card)] px-0.5 text-[var(--muted-foreground)]">Img</span></div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold truncate">First Aid Kit (42 pcs)</p>
+                  <p class="text-[var(--muted-foreground)]">Qty: 1</p>
+                </div>
+                <span class="font-semibold">₹649</span>
+              </div>
+            </div>
+
+            <!-- Promo Code -->
+            <div class="flex gap-2">
+              <div class="wf-box rounded px-3 py-1.5 flex-1 text-[var(--muted-foreground)]">[Promo code]</div>
+              <span class="px-3 py-1.5 rounded border border-[var(--border)] font-semibold">Apply</span>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="space-y-1.5 border-t border-[var(--card-border)] pt-3">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Subtotal</span><span>₹2,548</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Delivery</span><span class="text-[var(--success)] font-medium">Free</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">GST</span><span>Included</span></div>
+              <div class="flex justify-between text-sm font-bold border-t border-[var(--card-border)] pt-2 mt-1">
+                <span>Total</span>
+                <span>₹2,548</span>
+              </div>
+            </div>
+
+            <div class="w-full text-center px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">
+              [Place Order — ₹2,548]
+            </div>
+
+            <p class="text-[var(--muted-foreground)] text-center leading-relaxed">
+              Genuine healthcare products • Sealed delivery • Payment details are never stored in plain text.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer Legend -->
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2 px-1">
+      <span>Low-fidelity wireframe for planning layout &amp; user flow before coding in React.</span>
+      <span>CareForAll – Healthcare Products Marketplace</span>
+    </footer>
+  </div>
+
+  <script>
+    const sampleProducts = [
+      { name: 'Digital Blood Pressure Monitor', cat: 'Diagnostics', price: '₹1,899', rating: '4.6 ★', tag: 'In Stock' },
+      { name: 'Infrared Thermometer', cat: 'Diagnostics', price: '₹949', rating: '4.5 ★', tag: 'In Stock' },
+      { name: 'Fingertip Pulse Oximeter', cat: 'Diagnostics', price: '₹799', rating: '4.7 ★', tag: 'Popular' },
+      { name: 'First Aid Emergency Kit (42 pcs)', cat: 'First Aid', price: '₹649', rating: '4.8 ★', tag: 'In Stock' },
+      { name: 'Vitamin D3 + Calcium (60 tabs)', cat: 'Supplements', price: '₹399', rating: '4.4 ★', tag: 'In Stock' },
+      { name: 'Adjustable Walking Stick', cat: 'Mobility Aids', price: '₹1,199', rating: '4.6 ★', tag: 'Low Stock' }
+    ];
+
+    const grid = document.getElementById('product-grid');
+    grid.innerHTML = sampleProducts.map((p, i) => `
+      <article class="wf-box rounded-lg p-3 space-y-2.5 flex flex-col">
+        <div class="wf-img h-28 rounded flex items-center justify-center relative">
+          <span class="text-xs bg-[var(--card)] px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">[Product Photo]</span>
+          <span class="absolute top-1.5 right-1.5 text-xs bg-[var(--card)] px-1.5 py-0.5 rounded border border-[var(--border)]">${p.tag}</span>
+        </div>
+        <div class="space-y-1 flex-1">
+          <p class="text-xs text-[var(--muted-foreground)]">${p.cat}</p>
+          <h4 class="text-xs font-bold leading-snug">${p.name}</h4>
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            <span class="font-bold text-sm">${p.price}</span>
+            <span class="text-[var(--muted-foreground)]">${p.rating}</span>
+          </div>
+        </div>
+        <div class="space-y-1.5 text-xs pt-1">
+          <div class="w-full text-center py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">[Add to Cart]</div>
+          <div class="flex items-center justify-between px-0.5 text-[var(--muted-foreground)]">
+            <span>${i === 0 || i === 2 ? '[x]' : '[ ]'} Compare</span>
+            <span class="text-[var(--link)] underline">Details →</span>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    const urlMap = {
+      listing: 'http://localhost:5173/products',
+      details: 'http://localhost:5173/products/bp-monitor-01',
+      checkout: 'http://localhost:5173/checkout'
+    };
+
+    function showPage(page) {
+      ['listing', 'details', 'checkout'].forEach(p => {
+        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+        const tab = document.getElementById('tab-' + p);
+        if (p === page) {
+          tab.className = 'whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]';
+        } else {
+          tab.className = 'whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]';
+        }
+      });
+      document.getElementById('mock-url').textContent = urlMap[page];
+    }
+
+    function toggleAnnotations() {
+      const active = document.body.classList.toggle('show-annotations');
+      const btn = document.getElementById('btn-annotations');
+      btn.textContent = active ? 'Hide Annotations' : 'Show Annotations';
+    }
+
+    function setViewport(mode) {
+      const frame = document.getElementById('preview-frame');
+      const desk = document.getElementById('btn-desktop');
+      const mob = document.getElementById('btn-mobile');
+      if (mode === 'mobile') {
+        frame.classList.add('preview-mobile');
+        mob.className = 'px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+        desk.className = 'px-3 py-1.5 bg-[var(--background)] text-[var(--foreground)] font-medium';
+      } else {
+        frame.classList.remove('preview-mobile');
+        desk.className = 'px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+        mob.className = 'px-3 py-1.5 bg-[var(--background)] text-[var(--foreground)] font-medium';
+      }
+    }
+  </script>
+</body>
+</html>

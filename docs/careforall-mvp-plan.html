@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareForAll – MVP vs Stretch Features</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
+            CareForAll – Healthcare Products Marketplace
+          </p>
+          <h1 class="text-xl font-bold mt-0.5">MVP vs Stretch Features Plan</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+            Scoped for a beginner-level React + Express college project across all 7 planned pages.
+          </p>
+        </div>
+
+        <div class="flex gap-2 text-xs">
+          <div class="px-3 py-2 rounded-lg border border-[var(--success)] bg-[var(--background)] text-center">
+            <div id="count-mvp" class="text-base font-bold text-[var(--success)]">0</div>
+            <div class="text-[var(--muted-foreground)]">MVP</div>
+          </div>
+          <div class="px-3 py-2 rounded-lg border border-[var(--accent)] bg-[var(--background)] text-center">
+            <div id="count-stretch" class="text-base font-bold text-[var(--accent)]">0</div>
+            <div class="text-[var(--muted-foreground)]">Stretch</div>
+          </div>
+          <div class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-center">
+            <div class="text-base font-bold">7</div>
+            <div class="text-[var(--muted-foreground)]">Pages</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters + View Switch -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--card-border)] pt-3">
+        <div id="page-filters" class="flex gap-2 overflow-x-auto pb-0.5"></div>
+
+        <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-xs shrink-0">
+          <button id="btn-table" type="button" onclick="setView('table')" class="px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Tables</button>
+          <button id="btn-md" type="button" onclick="setView('md')" class="px-3 py-1.5 bg-[var(--background)] font-semibold">Markdown</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Table View -->
+    <main id="view-table" class="space-y-5">
+
+      <!-- Section 1: MVP -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--success)]">1. MVP Features (First Working Version)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Build these first so a customer can register, browse healthcare products, add to cart, checkout, and view orders.
+            </p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full border border-[var(--success)] text-[var(--success)] font-semibold">Build First</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left min-w-[600px]">
+            <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold w-64">Feature</th>
+                <th class="px-4 py-2.5 font-semibold">Description</th>
+                <th class="px-4 py-2.5 font-semibold w-32">Priority</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-mvp" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2: Stretch -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--accent)]">2. Stretch Features (Add Later)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Nice-to-have improvements you can add after the full MVP works smoothly from frontend to backend.
+            </p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full border border-[var(--accent)] text-[var(--accent)] font-semibold">Future Scope</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left min-w-[600px]">
+            <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold w-64">Feature</th>
+                <th class="px-4 py-2.5 font-semibold">Description</th>
+                <th class="px-4 py-2.5 font-semibold w-32">Priority</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-stretch" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Markdown Copy View -->
+    <section id="view-md" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">Copyable Markdown Tables</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Paste directly into your GitHub README or college submission report.</p>
+        </div>
+        <button id="btn-copy" type="button" onclick="copyMarkdown()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+          Copy Markdown
+        </button>
+      </div>
+      <pre id="md-content" class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono overflow-x-auto leading-relaxed"></pre>
+    </section>
+
+    <!-- Build Order Tip -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs space-y-2">
+      <h3 class="text-sm font-bold">Recommended Beginner Build Order</h3>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">Step 1:</strong> Home &amp; Product Listing (read products from Express API) &nbsp;→&nbsp;
+        <strong class="text-[var(--foreground)]">Step 2:</strong> Product Details &nbsp;→&nbsp;
+        <strong class="text-[var(--foreground)]">Step 3:</strong> Login/Register &nbsp;→&nbsp;
+        <strong class="text-[var(--foreground)]">Step 4:</strong> Cart &amp; Checkout (mock/COD payment) &nbsp;→&nbsp;
+        <strong class="text-[var(--foreground)]">Step 5:</strong> Order History &nbsp;→&nbsp;
+        <strong class="text-[var(--foreground)]">Step 6:</strong> Pick 2–3 Stretch features if time permits.
+      </p>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-2 px-1">
+      <span>Aligned with CareForAll wireframes, ER diagram, and REST API plan.</span>
+      <span>Preview only — no project files modified.</span>
+    </footer>
+  </div>
+
+  <script>
+    const pages = [
+      'All Pages',
+      'Home',
+      'Product Listing',
+      'Product Details',
+      'Cart',
+      'Checkout',
+      'Order History',
+      'Login/Register'
+    ];
+
+    const mvpFeatures = [
+      { page: 'Home', feature: 'Navbar & API Status Badge', desc: 'Top navigation bar linking Home, Products, Cart (with item count), Login/Order History, and the live API Connected badge.', priority: 'Must Have' },
+      { page: 'Home', feature: 'Hero Banner & Call-to-Action', desc: 'Clean CareForAll welcome banner with a short tagline and a "Browse Products" button.', priority: 'Must Have' },
+      { page: 'Home', feature: 'Featured Categories Section', desc: 'Simple cards linking to main categories (Diagnostics, First Aid, Supplements, Mobility Aids).', priority: 'High' },
+      { page: 'Product Listing', feature: 'Product Catalog Grid', desc: 'Displays healthcare products fetched from GET /api/products with image, name, category, price, and stock status.', priority: 'Must Have' },
+      { page: 'Product Listing', feature: 'Search by Name', desc: 'Search bar allowing users to quickly find items like "BP monitor" or "thermometer".', priority: 'Must Have' },
+      { page: 'Product Listing', feature: 'Category Filter Dropdown', desc: 'Filter listed products by a single healthcare category.', priority: 'High' },
+      { page: 'Product Details', feature: 'Full Product Information', desc: 'Shows product photo, description, brand, price, stock availability, and a simple home-monitoring safety note.', priority: 'Must Have' },
+      { page: 'Product Details', feature: 'Quantity Picker & Add to Cart', desc: 'Lets users pick quantity (validated against stock) and add the item to their cart via POST /api/cart.', priority: 'Must Have' },
+      { page: 'Cart', feature: 'Cart Items & Subtotal', desc: 'Lists all items in the logged-in user\'s cart with unit price, line total, and overall subtotal.', priority: 'Must Have' },
+      { page: 'Cart', feature: 'Update Quantity & Remove Item', desc: 'Increase/decrease quantity (PUT /api/cart/:itemId) or remove an item (DELETE /api/cart/:itemId).', priority: 'Must Have' },
+      { page: 'Checkout', feature: 'Shipping Address Form', desc: 'Collects name, phone, email, address, city, state, and PIN code with basic required-field validation.', priority: 'Must Have' },
+      { page: 'Checkout', feature: 'Order Placement (COD / Mock Pay)', desc: 'Creates the order via POST /api/orders, saves OrderItem unit_price snapshots, clears the cart, and shows confirmation.', priority: 'Must Have' },
+      { page: 'Order History', feature: 'Past Orders List', desc: 'Displays the logged-in user\'s orders with order ID, date, total amount, and status badge.', priority: 'Must Have' },
+      { page: 'Order History', feature: 'Single Order Details View', desc: 'Shows the purchased items, quantities, prices, and shipping address for any selected order.', priority: 'High' },
+      { page: 'Login/Register', feature: 'User Registration & Login', desc: 'Sign-up and sign-in forms connected to /api/auth/register and /api/auth/login with hashed passwords.', priority: 'Must Have' },
+      { page: 'Login/Register', feature: 'Logout & Route Protection', desc: 'Logout button clears the session/token; Cart, Checkout, and Order History require being logged in.', priority: 'Must Have' }
+    ];
+
+    const stretchFeatures = [
+      { page: 'Home', feature: 'Health Tips & Seasonal Banners', desc: 'Rotating banner cards promoting seasonal essentials (e.g., immunity kits or monsoon first aid).', priority: 'Low' },
+      { page: 'Home', feature: 'Recently Viewed Products', desc: 'Shows the last few healthcare products the user clicked on (saved in localStorage).', priority: 'Low' },
+      { page: 'Product Listing', feature: 'Price Range & Brand Filters', desc: 'Sidebar filters for minimum/maximum price, brand checkboxes, and "In Stock Only" toggle.', priority: 'Medium' },
+      { page: 'Product Listing', feature: 'Sorting & Pagination', desc: 'Sort products by price (low–high / high–low) or newest, and split results across pages.', priority: 'Medium' },
+      { page: 'Product Listing', feature: 'Product Comparison Table', desc: 'Select 2–3 healthcare items and compare their price, brand, and key specs side by side.', priority: 'Medium' },
+      { page: 'Product Details', feature: 'Multi-Image Gallery & Variants', desc: 'Multiple thumbnail photos and selectable options such as cuff size (Standard / Large) or pack size.', priority: 'Medium' },
+      { page: 'Product Details', feature: 'Ratings & Customer Reviews', desc: 'Let logged-in buyers leave a star rating and short comment on products they purchased.', priority: 'Low' },
+      { page: 'Cart', feature: 'Promo / Discount Codes', desc: 'Input box to apply simple coupon codes (e.g., CARE10 for 10% off).', priority: 'Low' },
+      { page: 'Checkout', feature: 'Express vs Standard Delivery', desc: 'Let users choose free Standard (3–5 days) or paid Express (1–2 days) shipping fee.', priority: 'Medium' },
+      { page: 'Checkout', feature: 'Test Payment Gateway Integration', desc: 'Connect a sandbox payment flow (like Razorpay test mode) instead of COD / mock payment.', priority: 'Low' },
+      { page: 'Order History', feature: 'Order Tracking & Reorder Button', desc: 'Visual status timeline (Pending → Shipped → Delivered) plus a one-click "Buy Again" button.', priority: 'Medium' },
+      { page: 'Order History', feature: 'Cancel Order & Invoice Download', desc: 'Allow cancelling pending orders and downloading a simple printable order receipt.', priority: 'Low' },
+      { page: 'Login/Register', feature: 'Edit Profile & Password Reset', desc: 'Let users update their saved phone/address or reset a forgotten password via email.', priority: 'Low' }
+    ];
+
+    document.getElementById('count-mvp').textContent = mvpFeatures.length;
+    document.getElementById('count-stretch').textContent = stretchFeatures.length;
+
+    let activePage = 'All Pages';
+
+    function priorityClass(p) {
+      if (p === 'Must Have') return 'border-[var(--success)] text-[var(--success)]';
+      if (p === 'High') return 'border-[var(--primary)] text-[var(--primary)]';
+      if (p === 'Medium') return 'border-[var(--warning)] text-[var(--warning)]';
+      return 'border-[var(--border)] text-[var(--muted-foreground)]';
+    }
+
+    function renderFilters() {
+      const container = document.getElementById('page-filters');
+      container.innerHTML = pages.map(pg => `
+        <button
+          type="button"
+          onclick="selectPage('${pg}')"
+          class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold ${pg === activePage
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'}"
+        >${pg}</button>
+      `).join('');
+    }
+
+    function renderRows(items, tbodyId) {
+      const filtered = activePage === 'All Pages' ? items : items.filter(i => i.page === activePage);
+      const tbody = document.getElementById(tbodyId);
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-4 text-[var(--muted-foreground)] text-center">No items in this section for ${activePage}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="align-top">
+          <td class="px-4 py-3 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">${item.feature}</div>
+            <span class="inline-block text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${item.page}</span>
+          </td>
+          <td class="px-4 py-3 text-[var(--muted-foreground)] leading-relaxed">${item.desc}</td>
+          <td class="px-4 py-3">
+            <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full border font-semibold ${priorityClass(item.priority)}">${item.priority}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function buildMarkdown() {
+      let md = '# CareForAll – MVP vs Stretch Features Plan\n\n';
+      md += '## 1. MVP Features (First Working Version)\n\n';
+      md += '| Feature | Page | Description | Priority |\n| --- | --- | --- | --- |\n';
+      mvpFeatures.forEach(f => {
+        md += `| ${f.feature} | ${f.page} | ${f.desc} | ${f.priority} |\n`;
+      });
+      md += '\n## 2. Stretch Features (Add Later)\n\n';
+      md += '| Feature | Page | Description | Priority |\n| --- | --- | --- | --- |\n';
+      stretchFeatures.forEach(f => {
+        md += `| ${f.feature} | ${f.page} | ${f.desc} | ${f.priority} |\n`;
+      });
+      return md.trim();
+    }
+
+    document.getElementById('md-content').textContent = buildMarkdown();
+
+    function selectPage(pg) {
+      activePage = pg;
+      renderFilters();
+      renderRows(mvpFeatures, 'tbody-mvp');
+      renderRows(stretchFeatures, 'tbody-stretch');
+    }
+
+    function setView(view) {
+      const isTable = view === 'table';
+      document.getElementById('view-table').classList.toggle('hidden', !isTable);
+      document.getElementById('view-md').classList.toggle('hidden', isTable);
+      document.getElementById('btn-table').className = isTable
+        ? 'px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-3 py-1.5 bg-[var(--background)] font-semibold';
+      document.getElementById('btn-md').className = !isTable
+        ? 'px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-3 py-1.5 bg-[var(--background)] font-semibold';
+    }
+
+    function copyMarkdown() {
+      navigator.clipboard.writeText(document.getElementById('md-content').textContent).then(() => {
+        const btn = document.getElementById('btn-copy');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Markdown'; }, 1600);
+      });
+    }
+
+    selectPage('All Pages');
+  </script>
+</body>
+</html>

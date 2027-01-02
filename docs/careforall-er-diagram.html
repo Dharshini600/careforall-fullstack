@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareForAll – ER Diagram</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .rel-line {
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
+      cursor: pointer;
+    }
+    .entity-group {
+      transition: opacity 0.18s ease;
+      cursor: pointer;
+    }
+    .dimmed {
+      opacity: 0.25;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header & Tabs -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
+            CareForAll – Healthcare Products Marketplace
+          </p>
+          <h1 class="text-xl font-bold mt-0.5">Entity-Relationship (ER) Diagram</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+            5 core entities: User, Product, CartItem, Order, and OrderItem. Click any table to highlight its relationships.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="selectEntity(null)"
+          class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)] transition"
+        >
+          Reset Highlight
+        </button>
+      </div>
+
+      <nav class="flex gap-2 overflow-x-auto border-t border-[var(--card-border)] pt-3" aria-label="ER Diagram views">
+        <button id="tab-diagram" type="button" onclick="showTab('diagram')" class="whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          Visual ER Diagram
+        </button>
+        <button id="tab-summary" type="button" onclick="showTab('summary')" class="whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+          Relationships &amp; Keys Table
+        </button>
+        <button id="tab-mermaid" type="button" onclick="showTab('mermaid')" class="whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+          Mermaid Code (Copyable)
+        </button>
+      </nav>
+    </header>
+
+    <!-- ============================= -->
+    <!-- TAB 1: VISUAL ER DIAGRAM      -->
+    <!-- ============================= -->
+    <section id="view-diagram" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--card-border)] text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded font-mono font-bold border border-[var(--primary)] text-[var(--primary)]">PK</span>
+              <span class="text-[var(--muted-foreground)]">Primary Key</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded font-mono font-bold border border-[var(--accent)] text-[var(--accent)]">FK</span>
+              <span class="text-[var(--muted-foreground)]">Foreign Key</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded font-mono font-bold border border-[var(--warning)] text-[var(--warning)]">UK</span>
+              <span class="text-[var(--muted-foreground)]">Unique</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)] font-mono">
+            <span>|| = Exactly 1</span>
+            <span>o&lt; = Zero or Many (0..*)</span>
+            <span>|&lt; = One or Many (1..*)</span>
+          </div>
+        </div>
+
+        <!-- SVG Diagram Container -->
+        <div class="w-full overflow-x-auto">
+          <svg id="er-svg" viewBox="0 0 1060 660" class="w-full min-w-[820px] h-auto block" role="img" aria-label="CareForAll ER Diagram">
+            <g id="layer-relationships"></g>
+            <g id="layer-entities"></g>
+          </svg>
+        </div>
+
+        <!-- Selected Entity Info Bar -->
+        <div id="selection-info" class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3.5 py-2.5 text-xs text-[var(--muted-foreground)]">
+          Tip: Click any entity box (for example, <strong class="text-[var(--foreground)]">Order</strong> or <strong class="text-[var(--foreground)]">CartItem</strong>) to see its connections explained in simple English.
+        </div>
+      </div>
+
+      <!-- Beginner Design Notes -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+          <h3 class="font-bold text-sm">Why CartItem exists</h3>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            One user can add many products, and one product can be in many users' carts. <strong class="text-[var(--foreground)]">CartItem</strong> splits that many-to-many link into two clean 1-to-many relationships.
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+          <h3 class="font-bold text-sm">Why OrderItem exists</h3>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            An order can contain multiple healthcare products. <strong class="text-[var(--foreground)]">OrderItem</strong> stores each item's <code class="font-mono text-[var(--foreground)]">unit_price</code> snapshot so later price updates never change past orders.
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+          <h3 class="font-bold text-sm">Security by design</h3>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            <code class="font-mono text-[var(--foreground)]">User.password_hash</code> stores only a hashed password (never plain text), and <code class="font-mono text-[var(--foreground)]">Order</code> stores only payment method/status — never raw card numbers.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- TAB 2: SUMMARY TABLE          -->
+    <!-- ============================= -->
+    <section id="view-summary" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[var(--card-border)]">
+          <h2 class="text-sm font-bold">Relationships &amp; Cardinality</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">From Entity</th>
+                <th class="px-4 py-2.5 font-semibold">Relationship</th>
+                <th class="px-4 py-2.5 font-semibold">To Entity</th>
+                <th class="px-4 py-2.5 font-semibold">Cardinality</th>
+                <th class="px-4 py-2.5 font-semibold">Foreign Key</th>
+                <th class="px-4 py-2.5 font-semibold">Simple Explanation</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="px-4 py-3 font-semibold">User</td>
+                <td class="px-4 py-3">has</td>
+                <td class="px-4 py-3 font-semibold">CartItem</td>
+                <td class="px-4 py-3 font-mono">1 : 0..*</td>
+                <td class="px-4 py-3 font-mono">CartItem.user_id</td>
+                <td class="px-4 py-3 text-[var(--muted-foreground)]">One user can have zero or many items in their cart.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Product</td>
+                <td class="px-4 py-3">added to</td>
+                <td class="px-4 py-3 font-semibold">CartItem</td>
+                <td class="px-4 py-3 font-mono">1 : 0..*</td>
+                <td class="px-4 py-3 font-mono">CartItem.product_id</td>
+                <td class="px-4 py-3 text-[var(--muted-foreground)]">One product can appear in zero or many users' carts.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">User</td>
+                <td class="px-4 py-3">places</td>
+                <td class="px-4 py-3 font-semibold">Order</td>
+                <td class="px-4 py-3 font-mono">1 : 0..*</td>
+                <td class="px-4 py-3 font-mono">Order.user_id</td>
+                <td class="px-4 py-3 text-[var(--muted-foreground)]">One user can place zero or many orders over time.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Order</td>
+                <td class="px-4 py-3">contains</td>
+                <td class="px-4 py-3 font-semibold">OrderItem</td>
+                <td class="px-4 py-3 font-mono">1 : 1..*</td>
+                <td class="px-4 py-3 font-mono">OrderItem.order_id</td>
+                <td class="px-4 py-3 text-[var(--muted-foreground)]">Every order must contain at least one purchased item.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Product</td>
+                <td class="px-4 py-3">ordered in</td>
+                <td class="px-4 py-3 font-semibold">OrderItem</td>
+                <td class="px-4 py-3 font-mono">1 : 0..*</td>
+                <td class="px-4 py-3 font-mono">OrderItem.product_id</td>
+                <td class="px-4 py-3 text-[var(--muted-foreground)]">One product can be ordered zero or many times.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs space-y-2">
+        <h3 class="text-sm font-bold">Extra Beginner Constraints to Remember</h3>
+        <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1">
+          <li>Add a <strong class="text-[var(--foreground)]">unique constraint</strong> on <code class="font-mono text-[var(--foreground)]">(user_id, product_id)</code> inside <code class="font-mono text-[var(--foreground)]">CartItem</code> so adding the same item twice increases <code class="font-mono text-[var(--foreground)]">quantity</code> instead of creating a duplicate row.</li>
+          <li>Validate <code class="font-mono text-[var(--foreground)]">quantity &gt; 0</code> for both <code class="font-mono text-[var(--foreground)]">CartItem</code> and <code class="font-mono text-[var(--foreground)]">OrderItem</code>.</li>
+          <li>Validate <code class="font-mono text-[var(--foreground)]">price &gt;= 0</code> and <code class="font-mono text-[var(--foreground)]">stock_quantity &gt;= 0</code> in <code class="font-mono text-[var(--foreground)]">Product</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- TAB 3: MERMAID CODE           -->
+    <!-- ============================= -->
+    <section id="view-mermaid" class="hidden">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Editable Mermaid ER Diagram Code</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Copy this into your GitHub README, report, or mermaid.live to edit or export as PNG/SVG.</p>
+          </div>
+          <button
+            id="btn-copy"
+            type="button"
+            onclick="copyMermaid()"
+            class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold"
+          >
+            Copy Code
+          </button>
+        </div>
+        <pre id="mermaid-code" class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const entities = [
+      {
+        id: 'User',
+        x: 30, y: 170, w: 270, h: 266,
+        desc: 'Stores registered CareForAll customers and admin accounts.',
+        fields: [
+          { key: 'PK', name: 'user_id', type: 'INT' },
+          { key: '', name: 'full_name', type: 'VARCHAR(100)' },
+          { key: 'UK', name: 'email', type: 'VARCHAR(150)' },
+          { key: '', name: 'password_hash', type: 'VARCHAR(255)' },
+          { key: '', name: 'phone', type: 'VARCHAR(15)' },
+          { key: '', name: 'address', type: 'TEXT' },
+          { key: '', name: 'role', type: 'VARCHAR(20)' },
+          { key: '', name: 'created_at', type: 'DATETIME' }
+        ]
+      },
+      {
+        id: 'CartItem',
+        x: 395, y: 30, w: 270, h: 192,
+        desc: 'Temporary shopping cart rows linking a User to Products before checkout. Unique(user_id, product_id).',
+        fields: [
+          { key: 'PK', name: 'cart_item_id', type: 'INT' },
+          { key: 'FK', name: 'user_id', type: 'INT' },
+          { key: 'FK', name: 'product_id', type: 'INT' },
+          { key: '', name: 'quantity', type: 'INT' },
+          { key: '', name: 'added_at', type: 'DATETIME' }
+        ]
+      },
+      {
+        id: 'Order',
+        x: 395, y: 310, w: 270, h: 294,
+        desc: 'Represents one placed purchase with shipping, delivery, and payment status.',
+        fields: [
+          { key: 'PK', name: 'order_id', type: 'INT' },
+          { key: 'FK', name: 'user_id', type: 'INT' },
+          { key: '', name: 'total_amount', type: 'DECIMAL(10,2)' },
+          { key: '', name: 'status', type: 'VARCHAR(30)' },
+          { key: '', name: 'shipping_address', type: 'TEXT' },
+          { key: '', name: 'delivery_method', type: 'VARCHAR(30)' },
+          { key: '', name: 'payment_method', type: 'VARCHAR(30)' },
+          { key: '', name: 'payment_status', type: 'VARCHAR(20)' },
+          { key: '', name: 'created_at', type: 'DATETIME' }
+        ]
+      },
+      {
+        id: 'Product',
+        x: 760, y: 30, w: 270, h: 320,
+        desc: 'Catalog of healthcare items (BP monitors, thermometers, first aid, vitamins, etc.).',
+        fields: [
+          { key: 'PK', name: 'product_id', type: 'INT' },
+          { key: '', name: 'name', type: 'VARCHAR(150)' },
+          { key: '', name: 'description', type: 'TEXT' },
+          { key: '', name: 'category', type: 'VARCHAR(80)' },
+          { key: '', name: 'brand', type: 'VARCHAR(80)' },
+          { key: '', name: 'price', type: 'DECIMAL(10,2)' },
+          { key: '', name: 'stock_quantity', type: 'INT' },
+          { key: '', name: 'image_url', type: 'VARCHAR(255)' },
+          { key: '', name: 'is_active', type: 'BOOLEAN' },
+          { key: '', name: 'created_at', type: 'DATETIME' }
+        ]
+      },
+      {
+        id: 'OrderItem',
+        x: 760, y: 410, w: 270, h: 192,
+        desc: 'Line items inside an Order. Saves unit_price at checkout time so history stays accurate.',
+        fields: [
+          { key: 'PK', name: 'order_item_id', type: 'INT' },
+          { key: 'FK', name: 'order_id', type: 'INT' },
+          { key: 'FK', name: 'product_id', type: 'INT' },
+          { key: '', name: 'quantity', type: 'INT' },
+          { key: '', name: 'unit_price', type: 'DECIMAL(10,2)' }
+        ]
+      }
+    ];
+
+    const relationships = [
+      {
+        id: 'user-cart',
+        from: 'User', to: 'CartItem',
+        label: 'has (1 : 0..*)',
+        d: 'M 165 170 L 165 126 L 395 126',
+        lx: 280, ly: 112,
+        startCap: 'one-up', endCap: 'zero-many-left'
+      },
+      {
+        id: 'product-cart',
+        from: 'Product', to: 'CartItem',
+        label: 'added to',
+        subLabel: '1 : 0..*',
+        d: 'M 760 126 L 665 126',
+        lx: 712, ly: 109,
+        startCap: 'one-left', endCap: 'zero-many-right'
+      },
+      {
+        id: 'user-order',
+        from: 'User', to: 'Order',
+        label: 'places',
+        subLabel: '1 : 0..*',
+        d: 'M 300 365 L 348 365 L 348 457 L 395 457',
+        lx: 348, ly: 406,
+        startCap: 'one-right', endCap: 'zero-many-left'
+      },
+      {
+        id: 'order-item',
+        from: 'Order', to: 'OrderItem',
+        label: 'contains',
+        subLabel: '1 : 1..*',
+        d: 'M 665 506 L 760 506',
+        lx: 712, ly: 489,
+        startCap: 'one-right', endCap: 'one-many-left'
+      },
+      {
+        id: 'product-orderitem',
+        from: 'Product', to: 'OrderItem',
+        label: 'ordered in',
+        subLabel: '1 : 0..*',
+        d: 'M 895 350 L 895 410',
+        lx: 944, ly: 377,
+        startCap: 'one-down', endCap: 'zero-many-top'
+      }
+    ];
+
+    const mermaidText = `erDiagram
+    USER ||--o{ CART_ITEM : has
+    PRODUCT ||--o{ CART_ITEM : "added to"
+    USER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : "ordered in"
+
+    USER {
+        int user_id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        varchar phone
+        text address
+        varchar role
+        datetime created_at
+    }
+
+    PRODUCT {
+        int product_id PK
+        varchar name
+        text description
+        varchar category
+        varchar brand
+        decimal price
+        int stock_quantity
+        varchar image_url
+        boolean is_active
+        datetime created_at
+    }
+
+    CART_ITEM {
+        int cart_item_id PK
+        int user_id FK
+        int product_id FK
+        int quantity
+        datetime added_at
+    }
+
+    ORDER {
+        int order_id PK
+        int user_id FK
+        decimal total_amount
+        varchar status
+        text shipping_address
+        varchar delivery_method
+        varchar payment_method
+        varchar payment_status
+        datetime created_at
+    }
+
+    ORDER_ITEM {
+        int order_item_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal unit_price
+    }`;
+
+    document.getElementById('mermaid-code').textContent = mermaidText;
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    function drawCap(parent, type, x, y, color) {
+      const g = svgEl('g', { stroke: color, 'stroke-width': '2', fill: 'var(--card)' });
+      if (type === 'one-up') {
+        g.appendChild(svgEl('line', { x1: x - 8, y1: y - 10, x2: x + 8, y2: y - 10 }));
+        g.appendChild(svgEl('line', { x1: x - 8, y1: y - 16, x2: x + 8, y2: y - 16 }));
+      } else if (type === 'one-down') {
+        g.appendChild(svgEl('line', { x1: x - 8, y1: y + 10, x2: x + 8, y2: y + 10 }));
+        g.appendChild(svgEl('line', { x1: x - 8, y1: y + 16, x2: x + 8, y2: y + 16 }));
+      } else if (type === 'one-right') {
+        g.appendChild(svgEl('line', { x1: x + 10, y1: y - 8, x2: x + 10, y2: y + 8 }));
+        g.appendChild(svgEl('line', { x1: x + 16, y1: y - 8, x2: x + 16, y2: y + 8 }));
+      } else if (type === 'one-left') {
+        g.appendChild(svgEl('line', { x1: x - 10, y1: y - 8, x2: x - 10, y2: y + 8 }));
+        g.appendChild(svgEl('line', { x1: x - 16, y1: y - 8, x2: x - 16, y2: y + 8 }));
+      } else if (type === 'zero-many-left') {
+        g.appendChild(svgEl('line', { x1: x - 12, y1: y, x2: x, y2: y - 9 }));
+        g.appendChild(svgEl('line', { x1: x - 12, y1: y, x2: x, y2: y + 9 }));
+        g.appendChild(svgEl('circle', { cx: x - 19, cy: y, r: 5 }));
+      } else if (type === 'zero-many-right') {
+        g.appendChild(svgEl('line', { x1: x + 12, y1: y, x2: x, y2: y - 9 }));
+        g.appendChild(svgEl('line', { x1: x + 12, y1: y, x2: x, y2: y + 9 }));
+        g.appendChild(svgEl('circle', { cx: x + 19, cy: y, r: 5 }));
+      } else if (type === 'one-many-left') {
+        g.appendChild(svgEl('line', { x1: x - 12, y1: y, x2: x, y2: y - 9 }));
+        g.appendChild(svgEl('line', { x1: x - 12, y1: y, x2: x, y2: y + 9 }));
+        g.appendChild(svgEl('line', { x1: x - 15, y1: y - 8, x2: x - 15, y2: y + 8 }));
+      } else if (type === 'zero-many-top') {
+        g.appendChild(svgEl('line', { x1: x, y1: y - 12, x2: x - 9, y2: y }));
+        g.appendChild(svgEl('line', { x1: x, y1: y - 12, x2: x + 9, y2: y }));
+        g.appendChild(svgEl('circle', { cx: x, cy: y - 19, r: 5 }));
+      }
+      parent.appendChild(g);
+    }
+
+    let selectedId = null;
+
+    function getAnchorCoords(rel) {
+      const pts = rel.d.match(/[\d.]+/g).map(Number);
+      return {
+        sx: pts[0], sy: pts[1],
+        ex: pts[pts.length - 2], ey: pts[pts.length - 1]
+      };
+    }
+
+    function renderDiagram() {
+      const relLayer = document.getElementById('layer-relationships');
+      const entLayer = document.getElementById('layer-entities');
+      relLayer.innerHTML = '';
+      entLayer.innerHTML = '';
+
+      const connectedIds = new Set();
+      if (selectedId) {
+        connectedIds.add(selectedId);
+        relationships.forEach(r => {
+          if (r.from === selectedId || r.to === selectedId) {
+            connectedIds.add(r.from);
+            connectedIds.add(r.to);
+          }
+        });
+      }
+
+      // Draw relationships
+      relationships.forEach(r => {
+        const isHighlighted = !selectedId || r.from === selectedId || r.to === selectedId;
+        const color = (selectedId && isHighlighted) ? 'var(--primary)' : 'var(--muted-foreground)';
+        const g = svgEl('g', {
+          class: 'rel-line' + (isHighlighted ? '' : ' dimmed')
+        });
+
+        g.appendChild(svgEl('path', {
+          d: r.d,
+          fill: 'none',
+          stroke: color,
+          'stroke-width': (selectedId && isHighlighted) ? '2.5' : '1.8',
+          'stroke-linejoin': 'round'
+        }));
+
+        const { sx, sy, ex, ey } = getAnchorCoords(r);
+        drawCap(g, r.startCap, sx, sy, color);
+        drawCap(g, r.endCap, ex, ey, color);
+
+        const pillW = r.subLabel ? 76 : 108;
+        const pillH = r.subLabel ? 30 : 20;
+        g.appendChild(svgEl('rect', {
+          x: r.lx - pillW / 2,
+          y: r.ly - pillH / 2,
+          width: pillW,
+          height: pillH,
+          rx: 6,
+          fill: 'var(--card)',
+          stroke: (selectedId && isHighlighted) ? 'var(--primary)' : 'var(--card-border)',
+          'stroke-width': '1'
+        }));
+
+        const t1 = svgEl('text', {
+          x: r.lx,
+          y: r.subLabel ? r.ly - 3 : r.ly + 4,
+          'text-anchor': 'middle',
+          fill: (selectedId && isHighlighted) ? 'var(--primary)' : 'var(--foreground)',
+          'font-size': '12',
+          'font-weight': '600'
+        });
+        t1.textContent = r.label;
+        g.appendChild(t1);
+
+        if (r.subLabel) {
+          const t2 = svgEl('text', {
+            x: r.lx,
+            y: r.ly + 11,
+            'text-anchor': 'middle',
+            fill: 'var(--muted-foreground)',
+            'font-size': '12',
+            'font-family': 'monospace'
+          });
+          t2.textContent = r.subLabel;
+          g.appendChild(t2);
+        }
+
+        relLayer.appendChild(g);
+      });
+
+      // Draw entities
+      entities.forEach(e => {
+        const isSelected = selectedId === e.id;
+        const isConnected = !selectedId || connectedIds.has(e.id);
+        const g = svgEl('g', {
+          class: 'entity-group' + (isConnected ? '' : ' dimmed')
+        });
+        g.addEventListener('click', () => selectEntity(e.id));
+
+        // Card container
+        g.appendChild(svgEl('rect', {
+          x: e.x, y: e.y, width: e.w, height: e.h, rx: 10,
+          fill: 'var(--background)',
+          stroke: isSelected ? 'var(--primary)' : 'var(--border)',
+          'stroke-width': isSelected ? '2.5' : '1.5'
+        }));
+
+        // Header bar (rounded top)
+        g.appendChild(svgEl('rect', {
+          x: e.x, y: e.y, width: e.w, height: 38, rx: 10,
+          fill: isSelected ? 'var(--primary)' : 'var(--card)'
+        }));
+        g.appendChild(svgEl('rect', {
+          x: e.x, y: e.y + 24, width: e.w, height: 14,
+          fill: isSelected ? 'var(--primary)' : 'var(--card)'
+        }));
+        g.appendChild(svgEl('line', {
+          x1: e.x, y1: e.y + 38, x2: e.x + e.w, y2: e.y + 38,
+          stroke: 'var(--border)', 'stroke-width': '1'
+        }));
+
+        const title = svgEl('text', {
+          x: e.x + e.w / 2,
+          y: e.y + 24,
+          'text-anchor': 'middle',
+          fill: isSelected ? 'var(--primary-foreground)' : 'var(--foreground)',
+          'font-size': '14',
+          'font-weight': '700'
+        });
+        title.textContent = e.id;
+        g.appendChild(title);
+
+        // Field rows
+        e.fields.forEach((f, idx) => {
+          const ry = e.y + 38 + 22 + idx * 27;
+          if (idx > 0) {
+            g.appendChild(svgEl('line', {
+              x1: e.x + 10, y1: ry - 17, x2: e.x + e.w - 10, y2: ry - 17,
+              stroke: 'var(--card-border)', 'stroke-width': '1'
+            }));
+          }
+
+          if (f.key) {
+            const badgeColor =
+              f.key === 'PK' ? 'var(--primary)' :
+              f.key === 'FK' ? 'var(--accent)' : 'var(--warning)';
+            g.appendChild(svgEl('rect', {
+              x: e.x + 10, y: ry - 12, width: 28, height: 17, rx: 4,
+              fill: 'none', stroke: badgeColor, 'stroke-width': '1.2'
+            }));
+            const kt = svgEl('text', {
+              x: e.x + 24, y: ry + 1,
+              'text-anchor': 'middle',
+              fill: badgeColor,
+              'font-size': '12',
+              'font-weight': '700',
+              'font-family': 'monospace'
+            });
+            kt.textContent = f.key;
+            g.appendChild(kt);
+          }
+
+          const nt = svgEl('text', {
+            x: e.x + 46,
+            y: ry + 1,
+            fill: 'var(--foreground)',
+            'font-size': '12',
+            'font-weight': f.key === 'PK' ? '700' : '500',
+            'font-family': 'monospace'
+          });
+          nt.textContent = f.name;
+          g.appendChild(nt);
+
+          const tt = svgEl('text', {
+            x: e.x + e.w - 10,
+            y: ry + 1,
+            'text-anchor': 'end',
+            fill: 'var(--muted-foreground)',
+            'font-size': '12',
+            'font-family': 'monospace'
+          });
+          tt.textContent = f.type;
+          g.appendChild(tt);
+        });
+
+        entLayer.appendChild(g);
+      });
+    }
+
+    function selectEntity(id) {
+      selectedId = (selectedId === id) ? null : id;
+      renderDiagram();
+      const box = document.getElementById('selection-info');
+      if (!selectedId) {
+        box.innerHTML = 'Tip: Click any entity box (for example, <strong class="text-[var(--foreground)]">Order</strong> or <strong class="text-[var(--foreground)]">CartItem</strong>) to see its connections explained in simple English.';
+        return;
+      }
+      const ent = entities.find(e => e.id === selectedId);
+      const rels = relationships
+        .filter(r => r.from === selectedId || r.to === selectedId)
+        .map(r => `<code class="font-mono text-[var(--foreground)]">${r.from}</code> → ${r.label.split(' (')[0]} → <code class="font-mono text-[var(--foreground)]">${r.to}</code>`)
+        .join(' &nbsp;|&nbsp; ');
+      box.innerHTML = `<strong class="text-[var(--foreground)]">${ent.id}:</strong> ${ent.desc}<br/><span class="text-[var(--muted-foreground)]">Connections: ${rels}</span>`;
+    }
+
+    function showTab(name) {
+      ['diagram', 'summary', 'mermaid'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = (t === name)
+          ? 'whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'whitespace-nowrap px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]';
+      });
+    }
+
+    function copyMermaid() {
+      navigator.clipboard.writeText(mermaidText).then(() => {
+        const btn = document.getElementById('btn-copy');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Code'; }, 1600);
+      });
+    }
+
+    renderDiagram();
+  </script>
+</body>
+</html>

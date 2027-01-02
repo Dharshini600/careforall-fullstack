@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareForAll – REST API Plan</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
+            CareForAll – Healthcare Products Marketplace
+          </p>
+          <h1 class="text-xl font-bold mt-0.5">REST API Plan</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+            Base URL: <code class="font-mono text-[var(--foreground)]">http://localhost:5000</code> &nbsp;|&nbsp;
+            Already built: <code class="font-mono text-[var(--success)]">GET /api/health</code>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="px-2 py-0.5 rounded border border-[var(--success)] text-[var(--success)] font-bold">GET</span>
+          <span class="px-2 py-0.5 rounded border border-[var(--primary)] text-[var(--primary)] font-bold">POST</span>
+          <span class="px-2 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-bold">PUT</span>
+          <span class="px-2 py-0.5 rounded border border-[var(--error)] text-[var(--error)] font-bold">DELETE</span>
+        </div>
+      </div>
+
+      <!-- View Switch + Section Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--card-border)] pt-3">
+        <div class="flex gap-2 overflow-x-auto" id="section-filters">
+          <button type="button" data-filter="all" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">All (16)</button>
+          <button type="button" data-filter="auth" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)]">1. Auth (4)</button>
+          <button type="button" data-filter="products" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)]">2. Products (5)</button>
+          <button type="button" data-filter="cart" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)]">3. Cart (4)</button>
+          <button type="button" data-filter="orders" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)]">4. Orders (3)</button>
+        </div>
+
+        <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+          <button id="btn-table" type="button" onclick="setView('table')" class="px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Table View</button>
+          <button id="btn-md" type="button" onclick="setView('md')" class="px-3 py-1.5 bg-[var(--background)] font-semibold">Markdown</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Table View -->
+    <main id="view-table" class="space-y-5"></main>
+
+    <!-- Markdown Copy View -->
+    <section id="view-md" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">Copyable Markdown Tables</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Paste into your GitHub README or college project report.</p>
+        </div>
+        <button id="btn-copy" type="button" onclick="copyMarkdown()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+          Copy Markdown
+        </button>
+      </div>
+      <pre id="md-content" class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono overflow-x-auto leading-relaxed"></pre>
+    </section>
+
+    <!-- Common Responses & Rules -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold">Standard Error Responses</h3>
+        <div class="space-y-1.5 font-mono">
+          <div class="flex justify-between gap-3"><span class="text-[var(--warning)] font-bold">400 Bad Request</span><span class="font-sans text-[var(--muted-foreground)] text-right">Missing or invalid input fields</span></div>
+          <div class="flex justify-between gap-3"><span class="text-[var(--warning)] font-bold">401 Unauthorized</span><span class="font-sans text-[var(--muted-foreground)] text-right">User not logged in / invalid token</span></div>
+          <div class="flex justify-between gap-3"><span class="text-[var(--error)] font-bold">403 Forbidden</span><span class="font-sans text-[var(--muted-foreground)] text-right">Customer trying an Admin action</span></div>
+          <div class="flex justify-between gap-3"><span class="text-[var(--error)] font-bold">404 Not Found</span><span class="font-sans text-[var(--muted-foreground)] text-right">Product, cart item, or order not found</span></div>
+          <div class="flex justify-between gap-3"><span class="text-[var(--error)] font-bold">500 Server Error</span><span class="font-sans text-[var(--muted-foreground)] text-right">Unexpected backend error</span></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold">Security &amp; Naming Checklist</h3>
+        <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1">
+          <li>All responses use a consistent JSON format (<code class="font-mono text-[var(--foreground)]">status</code>, <code class="font-mono text-[var(--foreground)]">message</code>, <code class="font-mono text-[var(--foreground)]">data</code>), matching <code class="font-mono text-[var(--foreground)]">/api/health</code>.</li>
+          <li>Never return <code class="font-mono text-[var(--foreground)]">password_hash</code> in any API response.</li>
+          <li>Protected routes require login (e.g., Bearer token in <code class="font-mono text-[var(--foreground)]">Authorization</code> header or HTTP-only cookie).</li>
+          <li>Validate every incoming request body before saving to the database (e.g., with Zod).</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-2 px-1">
+      <span>Aligned with your CareForAll ER diagram (User, Product, CartItem, Order, OrderItem).</span>
+      <span>Preview only — no project files modified.</span>
+    </footer>
+  </div>
+
+  <script>
+    const sections = [
+      {
+        id: 'auth',
+        title: '1. User Authentication',
+        subtitle: 'Account registration, sign-in, sign-out, and profile lookup',
+        endpoints: [
+          {
+            method: 'POST',
+            path: '/api/auth/register',
+            access: 'Public',
+            purpose: 'Create a new CareForAll customer account.',
+            input: 'Body (JSON): { full_name, email, password, phone, address }',
+            response: '201 Created — { status: "success", message: "User registered", data: { user_id, full_name, email, role } }'
+          },
+          {
+            method: 'POST',
+            path: '/api/auth/login',
+            access: 'Public',
+            purpose: 'Verify email and password, then sign the user in.',
+            input: 'Body (JSON): { email, password }',
+            response: '200 OK — { status: "success", message: "Login successful", token, data: { user_id, full_name, email, role } }'
+          },
+          {
+            method: 'POST',
+            path: '/api/auth/logout',
+            access: 'Logged-in User',
+            purpose: 'Log the current user out (clear session/cookie or invalidate token on client).',
+            input: 'Header: Authorization: Bearer <token> (no body required)',
+            response: '200 OK — { status: "success", message: "Logged out successfully" }'
+          },
+          {
+            method: 'GET',
+            path: '/api/auth/profile',
+            access: 'Logged-in User',
+            purpose: 'Get the logged-in user\'s own profile details (without password).',
+            input: 'Header: Authorization: Bearer <token>',
+            response: '200 OK — { status: "success", data: { user_id, full_name, email, phone, address, role, created_at } }'
+          }
+        ]
+      },
+      {
+        id: 'products',
+        title: '2. Products',
+        subtitle: 'Browse, search, view, and manage healthcare products & medical equipment',
+        endpoints: [
+          {
+            method: 'GET',
+            path: '/api/products',
+            access: 'Public',
+            purpose: 'Get all active healthcare products with optional search, filter, and sort.',
+            input: 'Optional Query: ?category=Diagnostics&search=oximeter&sort=price_asc',
+            response: '200 OK — { status: "success", count, data: [ { product_id, name, category, brand, price, stock_quantity, image_url } ] }'
+          },
+          {
+            method: 'GET',
+            path: '/api/products/:id',
+            access: 'Public',
+            purpose: 'Get full details of one product for the Product Details page.',
+            input: 'URL Param: id (product_id)',
+            response: '200 OK — { status: "success", data: { product_id, name, description, category, brand, price, stock_quantity, image_url } }'
+          },
+          {
+            method: 'POST',
+            path: '/api/products',
+            access: 'Admin',
+            purpose: 'Add a new healthcare product to the catalog.',
+            input: 'Header: Bearer <admin token> | Body: { name, description, category, brand, price, stock_quantity, image_url }',
+            response: '201 Created — { status: "success", message: "Product added", data: { product_id, name, ... } }'
+          },
+          {
+            method: 'PUT',
+            path: '/api/products/:id',
+            access: 'Admin',
+            purpose: 'Update an existing product\'s details, price, or stock.',
+            input: 'URL Param: id | Header: Bearer <admin token> | Body: updated product fields',
+            response: '200 OK — { status: "success", message: "Product updated", data: { product_id, ... } }'
+          },
+          {
+            method: 'DELETE',
+            path: '/api/products/:id',
+            access: 'Admin',
+            purpose: 'Delete (or deactivate) a product from the catalog.',
+            input: 'URL Param: id | Header: Bearer <admin token>',
+            response: '200 OK — { status: "success", message: "Product deleted" }'
+          }
+        ]
+      },
+      {
+        id: 'cart',
+        title: '3. Cart',
+        subtitle: 'Manage items in the logged-in user\'s shopping cart (CartItem table)',
+        endpoints: [
+          {
+            method: 'GET',
+            path: '/api/cart',
+            access: 'Logged-in User',
+            purpose: 'Get all items in the current user\'s cart plus calculated subtotal.',
+            input: 'Header: Authorization: Bearer <token>',
+            response: '200 OK — { status: "success", data: { items: [ { cart_item_id, product_id, name, price, quantity, line_total } ], subtotal } }'
+          },
+          {
+            method: 'POST',
+            path: '/api/cart',
+            access: 'Logged-in User',
+            purpose: 'Add a product to the cart (or increase quantity if already in cart).',
+            input: 'Header: Bearer <token> | Body: { product_id, quantity }',
+            response: '201 Created — { status: "success", message: "Added to cart", data: { cart_item_id, product_id, quantity } }'
+          },
+          {
+            method: 'PUT',
+            path: '/api/cart/:itemId',
+            access: 'Logged-in User',
+            purpose: 'Change the quantity of an item already in the cart.',
+            input: 'URL Param: itemId (cart_item_id) | Header: Bearer <token> | Body: { quantity }',
+            response: '200 OK — { status: "success", message: "Cart item updated", data: { cart_item_id, quantity } }'
+          },
+          {
+            method: 'DELETE',
+            path: '/api/cart/:itemId',
+            access: 'Logged-in User',
+            purpose: 'Remove one product row from the user\'s cart.',
+            input: 'URL Param: itemId (cart_item_id) | Header: Bearer <token>',
+            response: '200 OK — { status: "success", message: "Item removed from cart" }'
+          }
+        ]
+      },
+      {
+        id: 'orders',
+        title: '4. Orders',
+        subtitle: 'Checkout submission and viewing past CareForAll orders (Order & OrderItem tables)',
+        endpoints: [
+          {
+            method: 'POST',
+            path: '/api/orders',
+            access: 'Logged-in User',
+            purpose: 'Place a new order from the user\'s cart, save unit_price snapshots, reduce stock, and clear the cart.',
+            input: 'Header: Bearer <token> | Body: { shipping_address, delivery_method, payment_method }',
+            response: '201 Created — { status: "success", message: "Order placed", data: { order_id, total_amount, status: "pending", payment_status } }'
+          },
+          {
+            method: 'GET',
+            path: '/api/orders',
+            access: 'Logged-in User',
+            purpose: 'Get the logged-in user\'s list of past and current orders.',
+            input: 'Header: Authorization: Bearer <token>',
+            response: '200 OK — { status: "success", count, data: [ { order_id, total_amount, status, payment_status, created_at } ] }'
+          },
+          {
+            method: 'GET',
+            path: '/api/orders/:id',
+            access: 'Logged-in User',
+            purpose: 'Get full details and purchased items for one specific order (only the order\'s owner or Admin).',
+            input: 'URL Param: id (order_id) | Header: Bearer <token>',
+            response: '200 OK — { status: "success", data: { order_id, total_amount, status, shipping_address, delivery_method, payment_method, items: [ { product_id, name, quantity, unit_price } ] } }'
+          }
+        ]
+      }
+    ];
+
+    function methodClass(method) {
+      if (method === 'GET') return 'border-[var(--success)] text-[var(--success)]';
+      if (method === 'POST') return 'border-[var(--primary)] text-[var(--primary)]';
+      if (method === 'PUT') return 'border-[var(--warning)] text-[var(--warning)]';
+      return 'border-[var(--error)] text-[var(--error)]';
+    }
+
+    let activeFilter = 'all';
+
+    function renderTables() {
+      const container = document.getElementById('view-table');
+      const visible = activeFilter === 'all' ? sections : sections.filter(s => s.id === activeFilter);
+      container.innerHTML = visible.map(sec => `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="p-4 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-bold">${sec.title}</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${sec.subtitle}</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left min-w-[760px]">
+              <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold w-24">Method</th>
+                  <th class="px-4 py-2.5 font-semibold w-52">API Endpoint</th>
+                  <th class="px-4 py-2.5 font-semibold w-56">Purpose</th>
+                  <th class="px-4 py-2.5 font-semibold">Required Input</th>
+                  <th class="px-4 py-2.5 font-semibold">Expected Response</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                ${sec.endpoints.map(ep => `
+                  <tr class="align-top">
+                    <td class="px-4 py-3">
+                      <span class="inline-block px-2 py-0.5 rounded border font-mono font-bold ${methodClass(ep.method)}">${ep.method}</span>
+                    </td>
+                    <td class="px-4 py-3 space-y-1">
+                      <code class="font-mono font-semibold text-[var(--foreground)] break-all">${ep.path}</code>
+                      <div class="text-[var(--muted-foreground)]">Access: ${ep.access}</div>
+                    </td>
+                    <td class="px-4 py-3 text-[var(--foreground)] leading-relaxed">${ep.purpose}</td>
+                    <td class="px-4 py-3 text-[var(--muted-foreground)] font-mono leading-relaxed break-words">${ep.input}</td>
+                    <td class="px-4 py-3 text-[var(--muted-foreground)] font-mono leading-relaxed break-words">${ep.response}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function buildMarkdown() {
+      let md = '# CareForAll – REST API Plan\n\n';
+      md += 'Base URL: `http://localhost:5000` (existing health check: `GET /api/health`)\n\n';
+      sections.forEach(sec => {
+        md += `## ${sec.title}\n\n`;
+        md += '| Method | Endpoint | Access | Purpose | Required Input | Expected Response |\n';
+        md += '| --- | --- | --- | --- | --- | --- |\n';
+        sec.endpoints.forEach(ep => {
+          md += `| \`${ep.method}\` | \`${ep.path}\` | ${ep.access} | ${ep.purpose} | ${ep.input} | ${ep.response} |\n`;
+        });
+        md += '\n';
+      });
+      return md.trim();
+    }
+
+    document.getElementById('md-content').textContent = buildMarkdown();
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = (b.dataset.filter === activeFilter)
+            ? 'filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'filter-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)]';
+        });
+        renderTables();
+      });
+    });
+
+    function setView(view) {
+      const isTable = view === 'table';
+      document.getElementById('view-table').classList.toggle('hidden', !isTable);
+      document.getElementById('view-md').classList.toggle('hidden', isTable);
+      document.getElementById('btn-table').className = isTable
+        ? 'px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-3 py-1.5 bg-[var(--background)] font-semibold';
+      document.getElementById('btn-md').className = !isTable
+        ? 'px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+        : 'px-3 py-1.5 bg-[var(--background)] font-semibold';
+    }
+
+    function copyMarkdown() {
+      navigator.clipboard.writeText(document.getElementById('md-content').textContent).then(() => {
+        const btn = document.getElementById('btn-copy');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Markdown'; }, 1600);
+      });
+    }
+
+    renderTables();
+  </script>
+</body>
+</html>
